@@ -1,0 +1,976 @@
+# Охотоморье — Telegram MVP (Собственник + Начальник производства)
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Охотоморье — Корпоративный Telegram MVP (Собственник + Нач. производства)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0e1621;
+      color: #f5f5f5;
+    }
+    /* Telegram-like wallpaper pattern */
+    .tg-chat-bg {
+      background-color: #0e1621;
+      background-image: radial-gradient(rgba(43, 82, 120, 0.14) 1px, transparent 1px),
+                        radial-gradient(rgba(234, 88, 12, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .tg-bubble {
+      background-color: #182533;
+      border: 1px solid #233344;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .tg-inline-btn {
+      background-color: rgba(43, 82, 120, 0.55);
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      transition: all 0.15s ease;
+    }
+    .tg-inline-btn:hover {
+      background-color: rgba(56, 105, 152, 0.85);
+    }
+    .tg-inline-btn-done {
+      background-color: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      cursor: default;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    @keyframes msgAppear {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-animate {
+      animation: msgAppear 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+  <!-- Top MVP Bar -->
+  <header class="bg-[#17212b] border-b border-[#0e1621] px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 5L2 12.5l7 2.5M21 5l-2.5 15L9 15M21 5L9 15m0 0v5l3.5-3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold tracking-tight text-white">ОХОТОМОРЬЕ • Telegram Bot MVP</span>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">2 канала: Собственник + Нач. производства</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Автоматические сводки из 1С / CRM / Меркурий / IoT и мгновенные «красные флаги»</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="clearFeed()" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2b3849] text-slate-300 transition">
+        Очистить канал
+      </button>
+      <button onclick="resetDemoFeed()" class="text-xs px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-medium transition">
+        Сбросить демо
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col sm:flex-row overflow-hidden">
+
+    <!-- Left Sidebar: Telegram Channels List -->
+    <aside class="w-full sm:w-80 bg-[#17212b] border-b sm:border-b-0 sm:border-r border-[#0e1621] flex flex-col shrink-0" id="sidebarChannels">
+      <!-- Search mock -->
+      <div class="p-3 border-b border-[#0e1621] hidden sm:block">
+        <div class="bg-[#242f3d] rounded-lg px-3 py-1.5 flex items-center gap-2 text-xs text-slate-400">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1116.65 2a7.5 7.5 0 010 14.5z"/></svg>
+          <span>Корпоративные каналы (2)</span>
+        </div>
+      </div>
+
+      <!-- Channels -->
+      <div class="flex sm:flex-col overflow-x-auto sm:overflow-y-auto custom-scrollbar divide-x sm:divide-x-0 sm:divide-y divide-[#0e1621]/60">
+        
+        <!-- Channel 1: OWNER -->
+        <button id="chan-btn-owner" onclick="selectChannel('owner')" class="w-1/2 sm:w-full text-left px-3.5 py-3 bg-[#2b5278] flex items-start gap-3 transition shrink-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center font-bold text-white text-xs sm:text-sm shrink-0 shadow">
+            СБ
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-white truncate">Пульс • Собственник</span>
+              <span id="ownerLastTime" class="text-[10px] text-sky-200 shrink-0">19:30</span>
+            </div>
+            <div class="text-[11px] text-sky-100/80 truncate mt-0.5" id="ownerLastPreview">
+              Сводка закрытия дня и итог месяца
+            </div>
+            <div class="flex items-center justify-between mt-1.5">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/25 text-sky-200 truncate">Финансы • Маржа • ПДЗ</span>
+              <span id="ownerUnreadBadge" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-500 text-white ml-1">3</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Channel 2: PRODUCTION HEAD -->
+        <button id="chan-btn-production" onclick="selectChannel('production')" class="w-1/2 sm:w-full text-left px-3.5 py-3 hover:bg-[#202b36] flex items-start gap-3 transition shrink-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-sky-600 to-indigo-700 flex items-center justify-center font-bold text-white text-xs sm:text-sm shrink-0 shadow">
+            НП
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span id="prodTitleSide" class="text-xs font-bold text-slate-200 truncate">Цех и Склад • Нач. пр-ва</span>
+              <span id="prodLastTime" class="text-[10px] text-slate-400 shrink-0">18:45</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate mt-0.5" id="prodLastPreview">
+              Итог смены фасовки: 34 200 банок
+            </div>
+            <div class="flex items-center justify-between mt-1.5">
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/25 text-slate-300 truncate">Сырьё • Фасовка • FEFO</span>
+              <span id="prodUnreadBadge" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 ml-1">3</span>
+            </div>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- Bottom Role Info -->
+      <div class="p-3 bg-[#131c24] border-t border-[#0e1621] text-[11px] text-slate-400 space-y-1 hidden sm:block mt-auto">
+        <div class="flex items-center justify-between">
+          <span>Бот-информатор:</span>
+          <span class="text-emerald-400 font-semibold">@OkhotomoryePulseBot • online</span>
+        </div>
+        <div class="text-[10px] text-slate-500">
+          Интеграция: 1С:УТ • CRM • ФГИС «Меркурий» • IoT-термодатчики
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center: Active Telegram Channel Feed -->
+    <main class="flex-1 flex flex-col tg-chat-bg min-w-0">
+
+      <!-- Channel Header -->
+      <div class="bg-[#17212b] border-b border-[#0e1621] px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="activeChannelAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center font-bold text-white text-xs shrink-0">
+            СБ
+          </div>
+          <div class="min-w-0">
+            <h2 id="activeChannelTitle" class="text-sm font-bold text-white truncate">Охотоморье • Пульс бизнеса (Канал собственника)</h2>
+            <p id="activeChannelSub" class="text-[11px] text-slate-400 truncate">3 подписчика (Собственник, Фин. директор, Бот @OkhotomoryePulseBot)</p>
+          </div>
+        </div>
+
+        <!-- Quick Filter inside Feed -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="filterMessages('all')" id="msgFilter-all" class="msg-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#2b5278] text-white transition">Все</button>
+          <button onclick="filterMessages('digest')" id="msgFilter-digest" class="msg-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#242f3d] text-slate-300 hover:text-white transition">Сводки</button>
+          <button onclick="filterMessages('flag')" id="msgFilter-flag" class="msg-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#242f3d] text-slate-300 hover:text-white transition">🚩 Флаги</button>
+        </div>
+      </div>
+
+      <!-- Pinned Message Bar -->
+      <div class="bg-[#17212b]/95 border-b border-[#0e1621] px-4 py-2 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="pinnedBarLine" class="w-0.5 h-7 bg-orange-500 rounded-full shrink-0"></div>
+          <div class="min-w-0">
+            <div id="pinnedBarTitle" class="text-[11px] font-semibold text-orange-400">Закрепленное сообщение • Регламент канала собственника</div>
+            <div id="pinnedBarText" class="text-[11px] text-slate-300 truncate">
+              09:00 — Утренний план и склад • 19:30 — Вечерний факт и ДДС • Мгновенно — Красные флаги (ПДЗ, маржа &lt;16%, FEFO &lt;20%, терморежим)
+            </div>
+          </div>
+        </div>
+        <span class="text-[10px] text-slate-400 shrink-0 hidden md:inline">01.12.2026</span>
+      </div>
+
+      <!-- Messages Feed -->
+      <div id="messagesContainer" class="flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-6 py-4 space-y-4">
+        <!-- Messages rendered dynamically -->
+      </div>
+
+      <!-- Bottom Simulator Control Panel -->
+      <div class="bg-[#17212b] border-t border-[#0e1621] p-3 shrink-0">
+        <div class="max-w-5xl mx-auto">
+          <div class="flex items-center justify-between mb-2">
+            <span id="simulatorLabel" class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+              Симулятор событий • Канал собственника (нажмите, чтобы бот прислал сообщение):
+            </span>
+            <span class="text-[10px] text-slate-500 hidden sm:inline">Режим «Только чтение + Inline-кнопки»</span>
+          </div>
+
+          <!-- Owner Triggers -->
+          <div id="ownerTriggers" class="flex flex-wrap gap-1.5">
+            <button onclick="triggerEvent('owner', 'morning')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2f3d4f] text-sky-300 border border-sky-500/20 transition">
+              ☀️ 09:00 Утренняя сводка
+            </button>
+            <button onclick="triggerEvent('owner', 'evening')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2f3d4f] text-emerald-300 border border-emerald-500/20 transition">
+              🌙 19:30 Вечерний итог дня
+            </button>
+            <button onclick="triggerEvent('owner', 'flag_pdz')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/30 transition">
+              🚩 Флаг: Просрочка ПДЗ
+            </button>
+            <button onclick="triggerEvent('owner', 'flag_margin')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/30 transition">
+              🚩 Флаг: Сделка ниже маржи
+            </button>
+            <button onclick="triggerEvent('owner', 'flag_fefo')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 text-amber-200 border border-amber-500/30 transition">
+              🚩 Флаг: Срок годности &lt;20%
+            </button>
+            <button onclick="triggerEvent('owner', 'flag_thermo')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/30 transition">
+              🚩 Флаг: Сбой рефрижератора
+            </button>
+          </div>
+
+          <!-- Production Head Triggers -->
+          <div id="productionTriggers" class="hidden flex-wrap gap-1.5">
+            <button onclick="triggerEvent('production', 'shift_start')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2f3d4f] text-sky-300 border border-sky-500/20 transition">
+              🏭 08:30 План смен и приемка ДВ
+            </button>
+            <button onclick="triggerEvent('production', 'shift_end')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-[#242f3d] hover:bg-[#2f3d4f] text-emerald-300 border border-emerald-500/20 transition">
+              📦 18:45 Итог фасовки и потери
+            </button>
+            <button onclick="triggerEvent('production', 'flag_packaging')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 text-amber-200 border border-amber-500/30 transition">
+              🚩 Флаг: Нехватка крышек Easy-Open
+            </button>
+            <button onclick="triggerEvent('production', 'flag_defect')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/30 transition">
+              🚩 Флаг: Джус при приемке (Камчатка)
+            </button>
+            <button onclick="triggerEvent('production', 'flag_chamber')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/30 transition">
+              🚩 Флаг: Камера №2 Люберцы (-2.9°C)
+            </button>
+            <button onclick="triggerEvent('production', 'flag_vsd')" class="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 text-amber-200 border border-amber-500/30 transition">
+              🚩 Флаг: Гашение ВСД «Меркурий»
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 right-5 bg-[#242f3d] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-2xl border border-sky-500/30 transform -translate-y-24 opacity-0 transition-all duration-300 z-50 max-w-sm">
+  </div>
+
+  <script>
+    let currentChannel = 'owner';
+    let currentFilter = 'all';
+    let messageIdCounter = 200;
+
+    // ==================== CHANNEL 1: OWNER INITIAL DATA ====================
+    const initialOwnerMessages = [
+      {
+        id: 1,
+        type: 'digest',
+        time: '09:00',
+        dateBadge: 'Сегодня, 1 декабря 2026',
+        tag: '☀️ УТРЕННИЙ БРИФИНГ • ПЛАН ДНЯ',
+        tagColor: 'text-sky-400',
+        title: 'Охотоморье: старт дня (Люберцы + ДВ)',
+        body: [
+          '📦 <b>Склад Люберцы (-4.8°C):</b> 18,65 т (84,2 млн ₽ в с/с). Загрузка камер: 74,6%.',
+          '⚠️ <b>Контроль сроков (FEFO &lt;20%):</b> 1,42 т (6,85 млн ₽) — в т.ч. 480 кг икры форели охл. (годна до 18.12).',
+          '✈️ <b>В пути с Дальнего Востока:</b> 6,85 т (29,4 млн ₽). Завтра 02.12 прибывает авиаборт с Сахалина (1,40 т кеты Премиум).',
+          '🚛 <b>Логистика сегодня:</b> запланировано 14 отгрузок (свой автопарк загружен на 82%).',
+          '💰 <b>Финансовый план на день:</b> выручка 3,10 млн ₽ • ожидаемый приход ДДС: 2,85 млн ₽.'
+        ],
+        buttons: [
+          { id: 'b1_1', label: '🔥 Запустить спецпрайс на форель (-8%)', doneText: '✅ Спецпрайс отправлен в отдел HoReCa' },
+          { id: 'b1_2', label: '📋 Открыть реестр FEFO в 1С', doneText: '✅ Реестр FEFO открыт' }
+        ]
+      },
+      {
+        id: 2,
+        type: 'flag',
+        time: '11:42',
+        tag: '🚨 КРАСНЫЙ ФЛАГ • ДЕБИТОРСКАЯ ЗАДОЛЖЕННОСТЬ',
+        tagColor: 'text-rose-400',
+        title: 'Просрочка ПДЗ 12 дней: ООО «БалтФишТрейд»',
+        body: [
+          '💳 <b>Сумма долга:</b> <span class="text-rose-300 font-bold">1 420 000 ₽</span> (отгрузка кеты 240 кг, канал: Регионы РФ).',
+          '👤 <b>Ответственный менеджер:</b> Дмитрий Волков.',
+          '📊 <b>Общая ПДЗ по компании:</b> 3,85 млн ₽ (при норме до 2,5 млн ₽).',
+          '🤖 <b>Авто-действие бота:</b> новые отгрузки контрагенту переведены в статус «Стоп-лист» в 1С.'
+        ],
+        buttons: [
+          { id: 'b2_1', label: '🔒 Подтвердить блок в 1С', doneText: '✅ Блокировка подтверждена собственником' },
+          { id: 'b2_2', label: '📞 Поставить задачу РОПу на взыскание', doneText: '✅ Задача поставлена РОПу (срок: сегодня 16:00)' }
+        ]
+      },
+      {
+        id: 3,
+        type: 'flag',
+        time: '14:18',
+        tag: '🌡️ КРАСНЫЙ ФЛАГ • ХОЛОДОВАЯ ЦЕПЬ (IoT)',
+        tagColor: 'text-rose-400',
+        title: 'Нарушение терморежима: рейс ТК-5508 (Екатеринбург)',
+        body: [
+          '🚚 <b>Перевозчик:</b> ПЭК (реф-контейнер) • Клиент: METRO РЦ.',
+          '📦 <b>Груз:</b> 1 150 кг (евробанка + жесть).',
+          '🌡️ <b>Датчик в кузове:</b> <span class="text-rose-300 font-bold">-11,4°C</span> при норме <b>-18,0°C</b> (прогрев +6,6°C, аварийный цикл компрессора).',
+          '⏱️ <b>SLA реакции:</b> 15 мин (осталось 11 мин).'
+        ],
+        buttons: [
+          { id: 'b3_1', label: '📈 Скачать термограмму IoT', doneText: '✅ Термограмма отправлена в чат' },
+          { id: 'b3_2', label: '⚠️ Претензия перевозчику + сервис-бригада', doneText: '✅ Акт фиксации и претензия сформированы' }
+        ]
+      },
+      {
+        id: 4,
+        type: 'flag',
+        time: '16:05',
+        tag: '📉 КРАСНЫЙ ФЛАГ • МАРЖИНАЛЬНОСТЬ СДЕЛКИ',
+        tagColor: 'text-amber-400',
+        title: 'Сделка №4812 ниже порога рентабельности (13,8%)',
+        body: [
+          '🐟 <b>Позиция:</b> Икра горбуши бюджетная из ястыков — 500 кг.',
+          '💰 <b>Рентабельность:</b> <span class="text-amber-300 font-bold">13,8%</span> (минимальный порог собственника — 16,0%).',
+          '👤 <b>Менеджер:</b> Дмитрий Волков (согласована скидка без визы коммерческого директора).',
+          '💸 <b>Потеря валовой прибыли:</b> -64 000 ₽ относительно прайса.'
+        ],
+        buttons: [
+          { id: 'b4_1', label: '🛑 Отклонить скидку (вернуть в прайс)', doneText: '✅ Скидка отклонена, счет перевыставлен' },
+          { id: 'b4_2', label: '✅ Согласовать разово (слив объема)', doneText: '✅ Согласовано собственником разово' }
+        ]
+      },
+      {
+        id: 5,
+        type: 'digest',
+        time: '19:30',
+        tag: '🌙 ВЕЧЕРНИЙ ИТОГ • ПУЛЬС БИЗНЕСА (НОЯБРЬ / ДЕНЬ)',
+        tagColor: 'text-emerald-400',
+        title: 'Сводка закрытия дня и накопленный итог месяца',
+        body: [
+          '💵 <b>Выручка (Месяц):</b> 68,4 млн ₽ (95% от плана 72,0 млн ₽, +14,2% YoY). За сегодня: 3,24 млн ₽.',
+          '📈 <b>Валовая прибыль:</b> 16,8 млн ₽ (рентабельность 24,5%). Чистая прибыль (прогноз): 4,2 млн ₽ (6,1%).',
+          '⚖️ <b>Отгружено:</b> 11,42 т (ср. цена 5 989 ₽/кг). Лидеры: Горбуша (23,3 млн ₽) и Кета (19,2 млн ₽).',
+          '🏦 <b>Деньги (ДДС):</b> приход 54,1 млн ₽ • операционный ДДС: +5,8 млн ₽.',
+          '👥 <b>Активная база (АКБ):</b> 148 юрлиц (+19 новых). Конверсия из пробных в повтор: 64%.',
+          '❄️ <b>Заморозка капитала:</b> 127,9 млн ₽ (склад 84,2 • грузы в пути 29,4 • дебиторка 14,3). Потенциал высвобождения: 10,7 млн ₽.'
+        ],
+        buttons: [
+          { id: 'b5_1', label: '📊 Детализация P&L по каналам', doneText: '✅ Сводка P&L: Ритейл 48%, Регионы 25%, HoReCa 14%, Экспорт 13%' },
+          { id: 'b5_2', label: '🏆 Рейтинг менеджеров за день', doneText: '✅ Лидер дня: А. Морозов (1,45 млн ₽, маржа 25,1%)' }
+        ]
+      }
+    ];
+
+    // ==================== CHANNEL 2: PRODUCTION HEAD INITIAL DATA ====================
+    const initialProductionMessages = [
+      {
+        id: 101,
+        type: 'digest',
+        time: '08:30',
+        dateBadge: 'Сегодня, 1 декабря 2026',
+        tag: '🏭 ПЛАН СМЕНЫ • ЦЕХ ФАСОВКИ И СКЛАД ЛЮБЕРЦЫ',
+        tagColor: 'text-sky-400',
+        title: 'Производственное задание на смену (01.12.2026)',
+        body: [
+          '⚙️ <b>Линия №1 (Евробанка 140 г):</b> фасовка 1 850 кг икры кеты Отборной (партия АО «Гидрострой», Курилы) → план 13 200 банок.',
+          '🫙 <b>Линия №2 (Стекло твист-офф 200 г):</b> фасовка 950 кг икры форели охл. (Карелия) → план 4 750 банок.',
+          '❄️ <b>Температура камер (Люберцы):</b> Охлажденка -4.8°C (норма -4…-6°C) • Морозильная -18.3°C (норма -18°C). Загрузка: 18,65 из 25,0 т.',
+          '✈️ <b>Ожидаемая приемка:</b> завтра 02.12 в 06:40 — авиаборт из Южно-Сахалинска (1 400 кг икры кеты Премиум, собств. вылов).',
+          '📋 <b>ФГИС «Меркурий» / Цербер:</b> 100% входящих ВСД погашено, расхождений 0 кг.'
+        ],
+        buttons: [
+          { id: 'p1_1', label: '✅ Подтвердить запуск Линий №1 и №2', doneText: '✅ Запуск смен подтвержден нач. производства' },
+          { id: 'p1_2', label: '🚛 Назначить рефрижератор в Шереметьево на 02.12', doneText: '✅ Борт №1 зарезервирован под приемку авиагруза' }
+        ]
+      },
+      {
+        id: 102,
+        type: 'flag',
+        time: '10:50',
+        tag: '🧪 КРАСНЫЙ ФЛАГ • ВХОДНОЙ КОНТРОЛЬ СЫРЬЯ',
+        tagColor: 'text-rose-400',
+        title: 'Повышенный отстой (джус) при приемке: Камчатка (200 кг)',
+        body: [
+          '📦 <b>Партия:</b> куботейнеры 25 кг × 8 шт. (200 кг), икра горбуши Отборная.',
+          '🔬 <b>Лаборатория (Люберцы):</b> массовая доля отстоя (джуса) — <span class="text-rose-300 font-bold">7,4%</span> при норме ГОСТ/ТУ до 4,0%. Консистенция ослабленная.',
+          '🚫 <b>Статус партии:</b> заблокирована от фасовки в стекло/евробанку, перемещена в карантинную зону.'
+        ],
+        buttons: [
+          { id: 'p2_1', label: '📄 Сформировать акт ТОРГ-2 (рекламация поставщику)', doneText: '✅ Акт ТОРГ-2 и фотофиксация отправлены в отдел закупок' },
+          { id: 'p2_2', label: '🔄 Перевести в бюджетную линейку / уценку', doneText: '✅ Партия перемаркирована на уценку' }
+        ]
+      },
+      {
+        id: 103,
+        type: 'flag',
+        time: '13:25',
+        tag: '🥫 КРАСНЫЙ ФЛАГ • ОСТАТОК КОМПЛЕКТУЮЩИХ',
+        tagColor: 'text-amber-400',
+        title: 'Критичный остаток крышки Easy-Open и этикетки «Охотоморье»',
+        body: [
+          '📉 <b>Остаток на складе материалов:</b> крышка жестяная Easy-Open (Ø 72,8 мм) — осталось на <span class="text-amber-300 font-bold">6 дней работы</span> (при росте фасовки евробанки +18%).',
+          '🏷️ <b>Этикетка «Икра кеты Премиальная»:</b> остаток 4 200 шт. (хватит на 2 смены).',
+          '⚠️ <b>Риск:</b> остановка Линии №1 в предновогодний пик с 08.12.'
+        ],
+        buttons: [
+          { id: 'p3_1', label: '📦 Срочный дозаказ 50 000 крышек + этикеток', doneText: '✅ Срочный заказ поставщику тары отправлен' },
+          { id: 'p3_2', label: '🔀 Переключить Линию №2 на стекло твист-офф', doneText: '✅ График фасовки скорректирован' }
+        ]
+      },
+      {
+        id: 104,
+        type: 'flag',
+        time: '15:40',
+        tag: '⏳ КРАСНЫЙ ФЛАГ • ОТГРУЗКА ПО ПРИНЦИПУ FEFO',
+        tagColor: 'text-amber-400',
+        title: 'Попытка сборки заказа со свежей партии вместо FEFO',
+        body: [
+          '📋 <b>Заказ на сборку:</b> №4819 (HoReCa, Москва) — 65 кг икры форели Отборной.',
+          '⚠️ <b>Контроль 1С / ТСД:</b> кладовщик отсканировал свежую партию П-2026/118, минуя партию <span class="text-amber-300 font-bold">П-2026/084</span> (срок до 18.12.2026, остаток 480 кг).',
+          '🔒 <b>Блокировка ТСД:</b> отгрузка приостановлена до замены на приоритетную партию FEFO.'
+        ],
+        buttons: [
+          { id: 'p4_1', label: '✅ Обязать сборку строго из партии П-2026/084', doneText: '✅ Задание на ТСД переназначено на партию П-2026/084' }
+        ]
+      },
+      {
+        id: 105,
+        type: 'digest',
+        time: '18:45',
+        tag: '📦 ИТОГ СМЕНЫ • ВЫРАБОТКА И ТЕХ. ПОТЕРИ',
+        tagColor: 'text-emerald-400',
+        title: 'Отчет фасовочного цеха (Люберцы) за смену и месяц',
+        body: [
+          '🥫 <b>Выпуск за месяц:</b> 34 200 банок (перефасовано 5,62 т весовой икры; загрузка цеха 88%). За сегодня: 17 850 банок.',
+          '⚖️ <b>Технологические потери (усушка/намазка):</b> <span class="text-emerald-300 font-bold">0,42%</span> (при нормативе ≤0,80%). Экономия сырья: +21 кг за месяц.',
+          '📦 <b>Остаток нефасованного сырья (куботейнеры):</b> 11,80 т (63% запаса) • Готовая фасовка: 6,85 т (37%).',
+          '🛡️ <b>Экспортные партии (ЕАЭС):</b> 14 партий (9,40 т) полностью оформлены в системе «Цербер».'
+        ],
+        buttons: [
+          { id: 'p5_1', label: '📊 Выработка по бригадам и линиям', doneText: '✅ Бригада №1: 13 200 б. (брак 0,38%) • Бригада №2: 4 650 б. (брак 0,46%)' },
+          { id: 'p5_2', label: '📋 Передать готовую продукцию на отгрузку', doneText: '✅ 17 850 банок оприходованы на склад готовой продукции' }
+        ]
+      }
+    ];
+
+    const channelMeta = {
+      owner: {
+        avatar: 'СБ',
+        avatarClass: 'bg-gradient-to-br from-orange-500 to-red-600',
+        title: 'Охотоморье • Пульс бизнеса (Канал собственника)',
+        sub: '3 подписчика (Собственник, Фин. директор, Бот @OkhotomoryePulseBot)',
+        pinColor: 'bg-orange-500',
+        pinTitleColor: 'text-orange-400',
+        pinTitle: 'Закрепленное сообщение • Регламент канала собственника',
+        pinText: '09:00 — Утренний план и склад • 19:30 — Вечерний факт и ДДС • Мгновенно — Красные флаги (ПДЗ, маржа <16%, FEFO <20%, терморежим)',
+        simLabel: 'Симулятор событий • Канал собственника (нажмите, чтобы бот прислал сообщение):'
+      },
+      production: {
+        avatar: 'НП',
+        avatarClass: 'bg-gradient-to-br from-sky-600 to-indigo-700',
+        title: 'Охотоморье • Цех и Склад (Канал нач. производства)',
+        sub: '4 подписчика (Нач. производства, Зав. складом Люберцы, Технолог, Бот)',
+        pinColor: 'bg-sky-500',
+        pinTitleColor: 'text-sky-400',
+        pinTitle: 'Закрепленное сообщение • Регламент цеха и склада (Люберцы)',
+        pinText: '08:30 — Задание на смену и приемка ДВ • 18:45 — Выработка и тех. потери • Мгновенно — Брак сырья, тара, камеры -4.8°C/-18°C, FEFO',
+        simLabel: 'Симулятор событий • Канал нач. производства (нажмите, чтобы бот прислал сообщение):'
+      }
+    };
+
+    const channelData = {
+      owner: JSON.parse(JSON.stringify(initialOwnerMessages)),
+      production: JSON.parse(JSON.stringify(initialProductionMessages))
+    };
+
+    function selectChannel(channel) {
+      currentChannel = channel;
+
+      // Update sidebar active styles
+      const ownerBtn = document.getElementById('chan-btn-owner');
+      const prodBtn = document.getElementById('chan-btn-production');
+      const prodTitle = document.getElementById('prodTitleSide');
+
+      if (channel === 'owner') {
+        ownerBtn.classList.add('bg-[#2b5278]');
+        ownerBtn.classList.remove('hover:bg-[#202b36]');
+        prodBtn.classList.remove('bg-[#2b5278]');
+        prodBtn.classList.add('hover:bg-[#202b36]');
+        prodTitle.classList.remove('text-white');
+        prodTitle.classList.add('text-slate-200');
+
+        document.getElementById('ownerTriggers').classList.remove('hidden');
+        document.getElementById('ownerTriggers').classList.add('flex');
+        document.getElementById('productionTriggers').classList.add('hidden');
+        document.getElementById('productionTriggers').classList.remove('flex');
+      } else {
+        prodBtn.classList.add('bg-[#2b5278]');
+        prodBtn.classList.remove('hover:bg-[#202b36]');
+        ownerBtn.classList.remove('bg-[#2b5278]');
+        ownerBtn.classList.add('hover:bg-[#202b36]');
+        prodTitle.classList.remove('text-slate-200');
+        prodTitle.classList.add('text-white');
+
+        document.getElementById('productionTriggers').classList.remove('hidden');
+        document.getElementById('productionTriggers').classList.add('flex');
+        document.getElementById('ownerTriggers').classList.add('hidden');
+        document.getElementById('ownerTriggers').classList.remove('flex');
+      }
+
+      // Update Header & Pinned Bar
+      const meta = channelMeta[channel];
+      const avatarEl = document.getElementById('activeChannelAvatar');
+      avatarEl.textContent = meta.avatar;
+      avatarEl.className = `w-9 h-9 rounded-full ${meta.avatarClass} flex items-center justify-center font-bold text-white text-xs shrink-0`;
+
+      document.getElementById('activeChannelTitle').textContent = meta.title;
+      document.getElementById('activeChannelSub').textContent = meta.sub;
+
+      const pinLine = document.getElementById('pinnedBarLine');
+      pinLine.className = `w-0.5 h-7 ${meta.pinColor} rounded-full shrink-0`;
+      const pinTitle = document.getElementById('pinnedBarTitle');
+      pinTitle.className = `text-[11px] font-semibold ${meta.pinTitleColor}`;
+      pinTitle.textContent = meta.pinTitle;
+      document.getElementById('pinnedBarText').textContent = meta.pinText;
+
+      document.getElementById('simulatorLabel').innerHTML = `
+        <span class="w-2 h-2 rounded-full ${channel === 'owner' ? 'bg-orange-500' : 'bg-sky-400'} animate-pulse"></span>
+        ${meta.simLabel}
+      `;
+
+      renderMessages();
+    }
+
+    function filterMessages(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll('.msg-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-[#2b5278]', 'text-white', 'font-semibold');
+        btn.classList.add('bg-[#242f3d]', 'text-slate-300', 'font-medium');
+      });
+      const active = document.getElementById(`msgFilter-${filterType}`);
+      active.classList.remove('bg-[#242f3d]', 'text-slate-300', 'font-medium');
+      active.classList.add('bg-[#2b5278]', 'text-white', 'font-semibold');
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('messagesContainer');
+      const list = channelData[currentChannel];
+      const filtered = currentFilter === 'all'
+        ? list
+        : list.filter(m => m.type === currentFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 py-12">
+            <div class="text-3xl mb-2">📭</div>
+            <div class="text-sm font-semibold text-slate-300">Сообщений в этой категории пока нет</div>
+            <p class="text-xs text-slate-500 mt-1">Используйте кнопки симулятора внизу экрана, чтобы сгенерировать сводку или красный флаг</p>
+          </div>
+        `;
+        updateSidebarPreviews();
+        return;
+      }
+
+      const viewsCount = currentChannel === 'owner' ? '3' : '4';
+
+      container.innerHTML = filtered.map(msg => {
+        const isFlag = msg.type === 'flag';
+        const borderAccent = isFlag
+          ? 'border-l-4 border-l-rose-500'
+          : (currentChannel === 'owner' ? 'border-l-4 border-l-orange-500' : 'border-l-4 border-l-sky-500');
+
+        const dateDivider = msg.dateBadge ? `
+          <div class="flex justify-center my-2">
+            <span class="text-[11px] font-medium px-3 py-0.5 rounded-full bg-[#182533]/90 text-slate-300 border border-[#233344]">
+              ${msg.dateBadge}
+            </span>
+          </div>
+        ` : '';
+
+        const buttonsHtml = msg.buttons && msg.buttons.length > 0 ? `
+          <div class="mt-2.5 pt-2 border-t border-slate-700/60 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${msg.buttons.map(btn => {
+              if (btn.done) {
+                return `
+                  <div class="tg-inline-btn-done text-[11px] font-medium px-3 py-2 rounded-lg text-center">
+                    ${btn.doneText}
+                  </div>
+                `;
+              }
+              return `
+                <button onclick="handleInlineAction('${currentChannel}', ${msg.id}, '${btn.id}')" class="tg-inline-btn text-[11px] font-semibold text-sky-200 px-3 py-2 rounded-lg text-center cursor-pointer">
+                  ${btn.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          ${dateDivider}
+          <div class="max-w-2xl msg-animate">
+            <div class="tg-bubble ${borderAccent} rounded-2xl rounded-tl-xs p-3.5 sm:p-4">
+              <!-- Bot Sender Header -->
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[11px] font-bold ${currentChannel === 'owner' ? 'text-orange-400' : 'text-sky-400'}">Охотоморье • Пульс Бот</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider ${msg.tagColor}">${msg.tag}</span>
+              </div>
+
+              <!-- Message Title -->
+              <h3 class="text-sm font-bold text-white mb-2">${msg.title}</h3>
+
+              <!-- Message Lines -->
+              <div class="space-y-1.5 text-xs text-slate-200 leading-relaxed">
+                ${msg.body.map(line => `<p>${line}</p>`).join('')}
+              </div>
+
+              <!-- Footer timestamp -->
+              <div class="flex items-center justify-end gap-1.5 mt-2 text-[10px] text-slate-400">
+                <span>👁 ${viewsCount}</span>
+                <span>•</span>
+                <span>${msg.time}</span>
+              </div>
+
+              <!-- Telegram Inline Keyboard -->
+              ${buttonsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+      updateSidebarPreviews();
+    }
+
+    function handleInlineAction(channel, msgId, btnId) {
+      const msg = channelData[channel].find(m => m.id === msgId);
+      if (!msg) return;
+      const btn = msg.buttons.find(b => b.id === btnId);
+      if (!btn || btn.done) return;
+
+      btn.done = true;
+      renderMessages();
+      showToast(btn.doneText);
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function triggerEvent(channel, eventType) {
+      messageIdCounter++;
+      const time = getCurrentTimeStr();
+      let newMsg;
+
+      // ===== OWNER EVENTS =====
+      if (channel === 'owner') {
+        if (eventType === 'morning') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'digest',
+            time,
+            tag: '☀️ УТРЕННИЙ БРИФИНГ • ПЛАН ДНЯ',
+            tagColor: 'text-sky-400',
+            title: 'Утренняя сводка: остатки, грузы ДВ и план отгрузок',
+            body: [
+              '📦 <b>Склад Люберцы:</b> 18,65 т (свободно 15,10 т). Дефицит перед НГ: Икра кеты (-1,2 т).',
+              '✈️ <b>Приемка сегодня:</b> ожидаем 1,40 т кеты Премиум (авиаборт Сахалин → Шереметьево).',
+              '⚠️ <b>FEFO-контроль:</b> 4 партии &lt;20% срока (форель охл., горбуша стекло).',
+              '💰 <b>План отгрузок на сегодня:</b> 3,15 млн ₽ (16 накладных).'
+            ],
+            buttons: [
+              { id: `b_${messageIdCounter}_1`, label: '📦 Зафиксировать квоту 3 т кеты на Сахалине', doneText: '✅ Заявка на квоту 3 т отправлена закупщикам' }
+            ]
+          };
+        } else if (eventType === 'evening') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'digest',
+            time,
+            tag: '🌙 ВЕЧЕРНИЙ ИТОГ • ПУЛЬС БИЗНЕСА',
+            tagColor: 'text-emerald-400',
+            title: 'Итоги дня: выручка 3,38 млн ₽ (107% к плану дня)',
+            body: [
+              '💵 <b>Выручка за день:</b> 3,38 млн ₽ • Валовая маржа: 25,4% (+0,9% к норме).',
+              '🏦 <b>Поступления на счет:</b> 4,12 млн ₽ (в т.ч. погашение отсрочки от Азбуки Вкуса).',
+              '⏱️ <b>SLA обработки лидов:</b> 11 мин (норма ≤15 мин). Новых B2B-заявок: 14.',
+              '🚚 <b>OTIF логистики:</b> 96,4% (все рейсы по Москве и МО доставлены без нарушений ТР).'
+            ],
+            buttons: [
+              { id: `b_${messageIdCounter}_1`, label: '📑 Выгрузить управленческий P&L за день', doneText: '✅ Отчет P&L сформирован' }
+            ]
+          };
+        } else if (eventType === 'flag_pdz') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '🚨 КРАСНЫЙ ФЛАГ • ПРОСРОЧКА ПДЗ',
+            tagColor: 'text-rose-400',
+            title: 'Новая просрочка: Сеть «Гурмэ» (Самара) — 1 150 000 ₽',
+            body: [
+              '💳 <b>Просрочка:</b> 5 дней по договору отсрочки (икра кеты и горбуши в евробанке).',
+              '👤 <b>Менеджер:</b> Дмитрий Волков.',
+              '⚠️ <b>Риск:</b> клиент пытается разместить новый заказ на 680 тыс. ₽ без закрытия долга.'
+            ],
+            buttons: [
+              { id: `b_${messageIdCounter}_1`, label: '🛑 Отгружать только по 100% предоплате', doneText: '✅ В 1С установлен режим «Только предоплата»' },
+              { id: `b_${messageIdCounter}_2`, label: '📞 Уведомить фин. директора', doneText: '✅ Уведомление отправлено фин. директору' }
+            ]
+          };
+        } else if (eventType === 'flag_margin') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '📉 КРАСНЫЙ ФЛАГ • ПАДЕНИЕ МАРЖИ',
+            tagColor: 'text-amber-400',
+            title: 'Запрос на нестандартную скидку: Заказ №4829 (HoReCa)',
+            body: [
+              '🐟 <b>Позиция:</b> Икра нерки Премиальная (180 кг) + Черная икра (15 кг).',
+              '📊 <b>Расчетная маржа со скидкой:</b> 14,9% (при плановой 28,1% по линейке Премиум).',
+              '👤 <b>Инициатор:</b> Елена Соколова (удержание крупного ресторанного холдинга).'
+            ],
+            buttons: [
+              { id: `b_${messageIdCounter}_1`, label: '✅ Согласовать (стратегический клиент)', doneText: '✅ Скидка согласована собственником' },
+              { id: `b_${messageIdCounter}_2`, label: '❌ Отклонить (держать маржу ≥22%)', doneText: '✅ Отклонено, выставлен встречный оффер' }
+            ]
+          };
+        } else if (eventType === 'flag_fefo') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '⏳ КРАСНЫЙ ФЛАГ • СРОК ГОДНОСТИ (FEFO)',
+            tagColor: 'text-amber-400',
+            title: 'Партия П-2026/061 вошла в красную зону (&lt;18% срока)',
+            body: [
+              '🥫 <b>Товар:</b> Икра горбуши Премиальная без консервантов (Стекло 200 г) — 350 кг.',
+              '📅 <b>Годен до:</b> 24.12.2026 (осталось 23 дня). Себестоимость партии: 1,78 млн ₽.',
+              '💡 <b>Рекомендация бота:</b> предложить сетевому ритейлу или HoReCa под предновогодние корпоративы.'
+            ],
+            buttons: [
+              { id: `b_${messageIdCounter}_1`, label: '🔥 Включить в акцию «Предновогодний резерв»', doneText: '✅ Партия добавлена в рассылку по базе VIP' }
+            ]
+          };
+        } else if (eventType === 'flag_thermo') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '🌡️ КРАСНЫЙ ФЛАГ • АВАРИЯ ТЕРМОРЕЖИМА',
+            tagColor: 'text-rose-400',
+            title: 'Скачок температуры: авиа-отправка ЭК-0319 (Ереван)',
+            body: [
+              '✈️ <b>Перевозчик:</b> Аэро-Карго ДВ • Груз: 320 кг (стекло 200 г).',
+              '🌡️ <b>Датчик:</b> <span class="text-rose-300 font-bold">-12,3°C</span> при норме <b>-18,0°C</b> (стыковка в Шереметьево).',
+              '⚠️ <b>Риск:</b> потеря товарного вида и претензия экспортного покупателя.'
+            ],
+            buttons: [
+              { id: `b_${messageIdCounter}_1`, label: '❄️ Переместить в термокамеру терминала', doneText: '✅ Заявка на термокамеру Шереметьево подтверждена' },
+              { id: `b_${messageIdCounter}_2`, label: '📋 Зафиксировать для страховой', doneText: '✅ Лог IoT прикреплен к страховому случаю' }
+            ]
+          };
+        }
+      }
+
+      // ===== PRODUCTION HEAD EVENTS =====
+      if (channel === 'production') {
+        if (eventType === 'shift_start') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'digest',
+            time,
+            tag: '🏭 ПЛАН СМЕНЫ • ЦЕХ И СКЛАД ЛЮБЕРЦЫ',
+            tagColor: 'text-sky-400',
+            title: 'Сменное задание: фасовка 2 450 кг и приемка Сахалина',
+            body: [
+              '⚙️ <b>Линия №1 (Евробанка 140 г):</b> 1 400 кг икры кеты Премиум (свежий авиаборт Сахалин) → 10 000 банок.',
+              '🫙 <b>Линия №2 (Пластик 500 г):</b> 1 050 кг икры горбуши Отборной → 2 100 банок для региональных ТК.',
+              '🌡️ <b>Камеры хранения:</b> Охлажденка -5.0°C • Морозильная -18.2°C. Свободно: 6,35 т.',
+              '🚚 <b>Окна погрузки:</b> 6 рейсов (свой автопарк + Деловые Линии СПб).'
+            ],
+            buttons: [
+              { id: `p_${messageIdCounter}_1`, label: '✅ Выдать сменное задание мастерам линий', doneText: '✅ Задание отправлено на терминалы бригадиров' }
+            ]
+          };
+        } else if (eventType === 'shift_end') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'digest',
+            time,
+            tag: '📦 ИТОГ СМЕНЫ • ВЫРАБОТКА И ПОТЕРИ',
+            tagColor: 'text-emerald-400',
+            title: 'Смена закрыта: план выполнен на 102%, потери 0,39%',
+            body: [
+              '🥫 <b>Факт выпуска:</b> 12 340 банок (план 12 100 б.). Брак закатки/этикетки: 0,18%.',
+              '⚖️ <b>Тех. потери сырья:</b> 0,39% (норма ≤0,80%).',
+              '📋 <b>Маркировка «Честный ЗНАК» и ВСД:</b> 100% агрегация коробов без ошибок считывания.'
+            ],
+            buttons: [
+              { id: `p_${messageIdCounter}_1`, label: '📑 Подписать сменный рапорт в 1С', doneText: '✅ Сменный рапорт подписан' }
+            ]
+          };
+        } else if (eventType === 'flag_packaging') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '🥫 КРАСНЫЙ ФЛАГ • ДЕФИЦИТ ТАРЫ',
+            tagColor: 'text-amber-400',
+            title: 'Снижение запаса стеклянной банки 200 г и куботейнеров 11 кг',
+            body: [
+              '🫙 <b>Стекло твист-офф 200 г:</b> остаток 3 800 шт. (на 1,5 смены под заказы HoReCa).',
+              '🪣 <b>Куботейнер пищевой 11 кг (белый):</b> остаток 140 шт. (нужно 350 шт. для перефасовки кеты).',
+              '⚠️ <b>Причина:</b> всплеск предновогодних заявок от ресторанных сетей.'
+            ],
+            buttons: [
+              { id: `p_${messageIdCounter}_1`, label: '🚛 Заказать экспресс-доставку тары со склада МО', doneText: '✅ Заявка на поставку тары сегодня до 18:00 оформлена' }
+            ]
+          };
+        } else if (eventType === 'flag_defect') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '🧪 КРАСНЫЙ ФЛАГ • КАЧЕСТВО СЫРЬЯ',
+            tagColor: 'text-rose-400',
+            title: 'Превышение солености (4,6%) в партии горбуши (Курилы)',
+            body: [
+              '🐟 <b>Партия:</b> 600 кг (куботейнеры 25 кг), заявлена как «слабосоленая 3,2–3,6%».',
+              '🔬 <b>Экспресс-анализ технолога:</b> фактическая соленость <span class="text-rose-300 font-bold">4,6%</span> (среднесоленая).',
+              '⚠️ <b>Риск:</b> возврат от сетевого ритейла при отгрузке под этикеткой «Слабосоленая».'
+            ],
+            buttons: [
+              { id: `p_${messageIdCounter}_1`, label: '🏷️ Перевести в линейку «Отборная среднесоленая»', doneText: '✅ Спецификация изменена, этикетка переназначена' },
+              { id: `p_${messageIdCounter}_2`, label: '📞 Запросить дисконт у поставщика', doneText: '✅ Протокол лаборатории передан в отдел закупок' }
+            ]
+          };
+        } else if (eventType === 'flag_chamber') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '❄️ КРАСНЫЙ ФЛАГ • ХОЛОДИЛЬНАЯ КАМЕРА (ЛЮБЕРЦЫ)',
+            tagColor: 'text-rose-400',
+            title: 'Рост температуры в Камере №2 (Охлажденная икра): -2,9°C',
+            body: [
+              '🌡️ <b>Текущая температура:</b> <span class="text-rose-300 font-bold">-2,9°C</span> (верхний порог нормы: <b>-4,0°C</b>).',
+              '📦 <b>В камере находится:</b> 4,15 т премиальной икры без консервантов (стоимость 21,4 млн ₽).',
+              '🔧 <b>Причина (IoT):</b> обмерзание испарителя / затянувшийся цикл оттайки.'
+            ],
+            buttons: [
+              { id: `p_${messageIdCounter}_1`, label: '🚨 Вызвать дежурного холодильщика (SLA 15 мин)', doneText: '✅ Инженер-холодильщик направлен в Камеру №2' },
+              { id: `p_${messageIdCounter}_2`, label: '🔄 Перекатить паллеты в резервную Камеру №3 (-5.2°C)', doneText: '✅ Задание грузчикам на перемещение выдано' }
+            ]
+          };
+        } else if (eventType === 'flag_vsd') {
+          newMsg = {
+            id: messageIdCounter,
+            type: 'flag',
+            time,
+            tag: '📋 КРАСНЫЙ ФЛАГ • ФГИС «МЕРКУРИЙ» / ЦЕРБЕР',
+            tagColor: 'text-amber-400',
+            title: 'Задержка оформления экспортного ВСД (партия ЭК-0318, Алматы)',
+            body: [
+              '🚛 <b>Отгрузка:</b> 540 кг икры кеты (жесть 140 г) • Загрузка авиаборта через 3 часа.',
+              '⚠️ <b>Статус в «Меркурий»:</b> ошибка сверки номера производственного сертификата Сахалина.',
+              '⏱️ <b>Риск:</b> срыв слота на грузовом терминале Шереметьево.'
+            ],
+            buttons: [
+              { id: `p_${messageIdCounter}_1`, label: '🩺 Подключить ветврача для ручной привязки ВСД', doneText: '✅ Запрос ветврачу отправлен с высшим приоритетом' }
+            ]
+          };
+        }
+      }
+
+      channelData[channel].push(newMsg);
+      if (currentFilter !== 'all' && currentFilter !== newMsg.type) {
+        filterMessages('all');
+      } else {
+        renderMessages();
+      }
+      showToast(`Новое сообщение в канале «${channel === 'owner' ? 'Собственник' : 'Нач. производства'}»`);
+    }
+
+    function updateSidebarPreviews() {
+      // Owner preview
+      const ownerList = channelData.owner;
+      if (ownerList.length === 0) {
+        document.getElementById('ownerLastPreview').textContent = 'Лента очищена';
+        document.getElementById('ownerUnreadBadge').classList.add('hidden');
+      } else {
+        const lastO = ownerList[ownerList.length - 1];
+        document.getElementById('ownerLastTime').textContent = lastO.time;
+        document.getElementById('ownerLastPreview').textContent = lastO.title;
+        const activeO = ownerList.filter(m => m.type === 'flag' && m.buttons.some(b => !b.done)).length;
+        const badgeO = document.getElementById('ownerUnreadBadge');
+        if (activeO > 0) {
+          badgeO.textContent = activeO;
+          badgeO.classList.remove('hidden');
+        } else {
+          badgeO.classList.add('hidden');
+        }
+      }
+
+      // Production preview
+      const prodList = channelData.production;
+      if (prodList.length === 0) {
+        document.getElementById('prodLastPreview').textContent = 'Лента очищена';
+        document.getElementById('prodUnreadBadge').classList.add('hidden');
+      } else {
+        const lastP = prodList[prodList.length - 1];
+        document.getElementById('prodLastTime').textContent = lastP.time;
+        document.getElementById('prodLastPreview').textContent = lastP.title;
+        const activeP = prodList.filter(m => m.type === 'flag' && m.buttons.some(b => !b.done)).length;
+        const badgeP = document.getElementById('prodUnreadBadge');
+        if (activeP > 0) {
+          badgeP.textContent = activeP;
+          badgeP.classList.remove('hidden');
+        } else {
+          badgeP.classList.add('hidden');
+        }
+      }
+    }
+
+    function clearFeed() {
+      channelData[currentChannel] = [];
+      renderMessages();
+      showToast('Лента текущего канала очищена');
+    }
+
+    function resetDemoFeed() {
+      channelData.owner = JSON.parse(JSON.stringify(initialOwnerMessages));
+      channelData.production = JSON.parse(JSON.stringify(initialProductionMessages));
+      filterMessages('all');
+      showToast('Оба канала восстановлены до исходного состояния');
+    }
+
+    let toastTimer;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('-translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('-translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    // Initial render
+    selectChannel('owner');
+  </script>
+</body>
+</html>
+
+
